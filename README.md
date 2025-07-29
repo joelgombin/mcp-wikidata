@@ -1,254 +1,119 @@
-# MCP Wikidata Server
+# 🌍 MCP Wikidata Server
 
-Un serveur [Model Context Protocol (MCP)](https://modelcontextprotocol.io) qui fournit un accès aux données Wikidata pour les Large Language Models.
+Un serveur [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) pour accéder aux données de Wikidata via des outils IA.
 
-## 🔧 Fonctionnalités
+## ✨ Fonctionnalités
 
-- **5 outils MCP** pour interagir avec Wikidata :
-  - `search_entities` : Recherche textuelle d'entités
-  - `get_entity` : Récupération détaillée d'entités par ID
-  - `sparql_query` : Exécution de requêtes SPARQL personnalisées
-  - `get_relations` : Exploration des relations d'entités
-  - `find_by_property` : Recherche par propriété-valeur
+- 🔍 **Recherche d'entités** dans Wikidata
+- 📄 **Récupération détaillée** d'informations d'entités
+- 🔎 **Requêtes SPARQL** sur la base de connaissances Wikidata
+- 🌐 **Serveur web** avec transport SSE (Server-Sent Events)
+- 🐳 **Déploiement Docker** prêt pour CapRover
+- ⚡ **FastMCP** pour des performances optimales
 
-- **APIs supportées** :
-  - Wikibase API (recherche et récupération d'entités)
-  - SPARQL Query Service (requêtes complexes)
-  - Support multilingue et cache intelligent
+## 🚀 Déploiement rapide
 
-## 📋 Prérequis
+### Avec CapRover (recommandé)
 
-- Python 3.10+
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) (gestionnaire de paquets Python moderne)
+1. **Connecter votre repo Git à CapRover**
+2. **CapRover détecte automatiquement** la configuration
+3. **Votre serveur MCP est déployé** avec SSL et domaine automatique !
 
-## 📦 Installation
+### Avec Docker
 
-### 1. Cloner le projet
 ```bash
-git clone https://github.com/joelgombin/mcp-wikidata.git
+# Configuration simplifiée pour CapRover
+docker-compose -f docker-compose.caprover.yml up -d
+
+# Configuration complète pour développement
+docker-compose up -d
+```
+
+## 🛠️ Outils MCP disponibles
+
+| Outil | Description | Exemple |
+|-------|-------------|---------|
+| `search_entities` | Rechercher des entités par texte | `"Einstein"` → Albert Einstein, Einstein (famille), etc. |
+| `get_entity` | Récupérer les détails d'une entité | `Q937` → Toutes les données d'Albert Einstein |
+| `simple_sparql_query` | Exécuter des requêtes SPARQL | Prix Nobel, relations, etc. |
+
+## 📖 Documentation
+
+- **[Guide de déploiement](DEPLOYMENT.md)** - Instructions complètes
+- **[Configuration Docker](README-DOCKER.md)** - Guide rapide Docker
+- **[Model Context Protocol](https://modelcontextprotocol.io/)** - Documentation MCP
+
+## 🔧 Développement local
+
+```bash
+# 1. Cloner le projet
+git clone <votre-repo>
 cd mcp-wikidata
+
+# 2. Installer les dépendances
+pip install -e .
+
+# 3. Démarrer le serveur web
+cd app
+python web_server.py
+
+# 4. Tester via SSE
+curl -H "Accept: text/event-stream" http://localhost:8000/sse/
 ```
 
-### 2. Installer les dépendances
-```bash
-uv sync
-```
+## ⚙️ Configuration
 
-### 3. Tester l'installation
-```bash
-uv run python test_connection.py
-```
+Variables d'environnement disponibles :
 
-## ⚙️ Configuration avec Claude Desktop
+```env
+# Serveur
+HOST=0.0.0.0
+PORT=8000
+LOG_LEVEL=INFO
 
-### Configuration recommandée (portable)
-
-Ajoutez cette configuration à votre fichier Claude Desktop (`~/Library/Application Support/Claude/claude_desktop_config.json` sur macOS) :
-
-```json
-{
-  "mcpServers": {
-    "mcp-wikidata": {
-      "command": "/path/to/your/mcp-wikidata/run_mcp_wikidata.sh",
-      "args": []
-    }
-  }
-}
-```
-
-**Important** : Remplacez `/path/to/your/mcp-wikidata/` par le chemin absolu vers votre dossier d'installation.
-
-### Alternative avec uv direct
-
-Si vous préférez une configuration sans script wrapper :
-
-```json
-{
-  "mcpServers": {
-    "mcp-wikidata": {
-      "command": "uv",
-      "args": ["run", "mcp-wikidata"],
-      "cwd": "/path/to/your/mcp-wikidata",
-      "env": {
-        "PATH": "/usr/local/bin:/usr/bin:/bin:~/.local/bin"
-      }
-    }
-  }
-}
-```
-
-## 🧪 Tests et vérification
-
-### Test avec MCP Inspector
-```bash
-npx @modelcontextprotocol/inspector uv run mcp-wikidata
-```
-
-### Tests manuels des APIs
-```bash
-uv run python test_manual.py
-```
-
-### Test client MCP complet
-```bash
-uv run python test_mcp_client.py
-```
-
-## 🔧 Utilisation des outils
-
-### search_entities
-Recherche d'entités par texte :
-```python
-{
-  "query": "Einstein",
-  "language": "en",
-  "limit": 5,
-  "type": "item"
-}
-```
-
-### get_entity
-Récupération d'entité par ID :
-```python
-{
-  "entity_id": "Q937",
-  "language": "en", 
-  "simplified": true
-}
-```
-
-### sparql_query
-Requête SPARQL personnalisée :
-```python
-{
-  "query": "SELECT ?item ?itemLabel WHERE { ?item wdt:P31 wd:Q5 . SERVICE wikibase:label { bd:serviceParam wikibase:language \"en\" . } } LIMIT 10",
-  "format": "json"
-}
-```
-
-### get_relations
-Relations d'une entité :
-```python
-{
-  "entity_id": "Q937",
-  "relation_type": "outgoing",
-  "limit": 20
-}
-```
-
-### find_by_property
-Recherche par propriété :
-```python
-{
-  "property": "P106",
-  "value": "physicist",
-  "limit": 10
-}
-```
-
-## ⚙️ Configuration avancée
-
-### Variables d'environnement
-
-Créez un fichier `.env` basé sur `.env.example` :
-
-```bash
-# User-Agent pour les requêtes API
-WIKIDATA_USER_AGENT=MCP-Wikidata/0.1.0
-
-# Limitation du taux de requêtes (par minute)
+# Wikidata
+WIKIDATA_USER_AGENT=MCP-Wikidata/1.0.0
 WIKIDATA_RATE_LIMIT=60
-
-# Timeout des requêtes en secondes
 WIKIDATA_TIMEOUT=30
-
-# TTL du cache en secondes
-WIKIDATA_CACHE_TTL=3600
-
-# Nombre maximum de résultats par requête
 WIKIDATA_MAX_RESULTS=50
-
-# Langue par défaut
-WIKIDATA_DEFAULT_LANGUAGE=en
 ```
 
-### Logs de debug
+Voir `environment.example` pour la liste complète.
 
-Pour diagnostiquer des problèmes :
+## 🧪 Tests
+
 ```bash
-uv run mcp-wikidata --log-level DEBUG
+# Test des configurations Docker
+./scripts/test-docker.sh
+
+# Test du serveur MCP
+python test_mcp_web_client.py
 ```
 
-## 🔧 Dépannage
-
-### Erreur "server disconnected" dans Claude Desktop
-
-1. **Vérifiez l'installation d'uv** :
-   ```bash
-   which uv
-   # Doit retourner un chemin comme /Users/username/.local/bin/uv
-   ```
-
-2. **Testez le script wrapper** :
-   ```bash
-   ./run_mcp_wikidata.sh --help
-   ```
-
-3. **Vérifiez les permissions** :
-   ```bash
-   chmod +x run_mcp_wikidata.sh
-   ```
-
-4. **Redémarrez Claude Desktop** après modification de la configuration
-
-### Erreur "spawned uv ENOENT"
-
-Cette erreur indique que Claude Desktop ne trouve pas la commande `uv`. Le script wrapper `run_mcp_wikidata.sh` résout automatiquement ce problème en cherchant `uv` dans plusieurs emplacements courants.
-
-### Logs de diagnostic
-
-Les logs détaillés sont disponibles dans :
-- Console de MCP Inspector
-- Fichiers de log Claude Desktop (selon votre OS)
-- Sortie stderr du serveur MCP
-
-## 📁 Structure du projet
+## 🏗️ Architecture
 
 ```
-mcp-wikidata/
-  ├ mcp_wikidata/           # Package principal
-     ├ __init__.py
-     ├ server.py           # Serveur MCP principal
-     ├ config.py           # Configuration
-     ├ tools.py            # Définitions des outils MCP
-     └ wikidata_client.py  # Client API Wikidata
-  ├ tests/                  # Tests
-  ├ run_mcp_wikidata.sh    # Script wrapper (recommandé)
-  ├ test_*.py              # Scripts de test
-  ├ pyproject.toml         # Configuration du projet
-  ├ .env.example           # Variables d'environnement
-  └ README.md
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Client MCP    │◄──►│  FastMCP Server │◄──►│   Wikidata API  │
+│  (IA Assistant) │    │   (SSE/HTTP)    │    │   + SPARQL      │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
 ```
+
+- **Client MCP** : Assistant IA utilisant le protocole MCP
+- **FastMCP Server** : Notre serveur web avec transport SSE
+- **Wikidata** : Base de connaissances interrogée via API REST et SPARQL
+
+## 📝 Licence
+
+MIT License - Voir [LICENSE](LICENSE)
 
 ## 🤝 Contribution
 
-Les contributions sont bienvenues ! N'hésitez pas à :
-- Signaler des bugs
-- Proposer des améliorations  
-- Ajouter de nouveaux outils MCP
-- Améliorer la documentation
+Les contributions sont les bienvenues ! Voir les issues GitHub pour les fonctionnalités demandées.
 
-## 📄 Licence
+## 🔗 Liens utiles
 
-MIT License - voir le fichier LICENSE pour plus de détails.
-
-## 📚 Ressources utiles
-
-- [Documentation MCP](https://modelcontextprotocol.io/docs)
-- [API Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access)  
-- [SPARQL Query Service](https://query.wikidata.org/)
-- [Documentation uv](https://docs.astral.sh/uv/)
-
----
-
-**Généré avec Claude Code** 🚀
+- [Wikidata](https://www.wikidata.org/) - Base de connaissances libre
+- [SPARQL](https://www.w3.org/TR/sparql11-query/) - Langage de requête
+- [FastMCP](https://gofastmcp.com/) - Framework MCP pour Python
+- [CapRover](https://caprover.com/) - Plateforme de déploiement
