@@ -57,8 +57,7 @@ coverage.xml
 
 # Documentation
 docs/
-*.md
-!README.md
+# Note: On garde README.md car il est requis par pyproject.toml
 
 # Logs
 *.log

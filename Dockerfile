@@ -18,7 +18,7 @@ USER builder
 WORKDIR /home/builder
 
 # Copier les fichiers de configuration Python
-COPY --chown=builder:builder pyproject.toml ./
+COPY --chown=builder:builder pyproject.toml README.md ./
 
 # Installer les dépendances dans un environnement virtuel
 RUN python -m venv /home/builder/venv
