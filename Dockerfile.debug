@@ -1,0 +1,18 @@
+# Dockerfile minimal pour debug CapRover
+FROM python:3.11-slim
+
+# Installation simple sans multi-stage
+RUN pip install fastmcp uvicorn httpx
+
+# Copier seulement le nécessaire
+WORKDIR /app
+COPY app/ ./app/
+COPY mcp_wikidata/ ./mcp_wikidata/
+
+# Variables par défaut
+ENV HOST=0.0.0.0 \
+    PORT=8000 \
+    PYTHONPATH=/app
+
+# Commande de démarrage simple
+CMD ["python", "app/web_server.py"] 
