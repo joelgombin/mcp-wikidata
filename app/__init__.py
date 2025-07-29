@@ -1,0 +1,1 @@
+"""Package pour le serveur web MCP Wikidata.""" 
