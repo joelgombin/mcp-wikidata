@@ -20,6 +20,9 @@ WORKDIR /home/builder
 # Copier les fichiers de configuration Python
 COPY --chown=builder:builder pyproject.toml README.md ./
 
+# Copier le package source pour pip install
+COPY --chown=builder:builder mcp_wikidata/ ./mcp_wikidata/
+
 # Installer les dépendances dans un environnement virtuel
 RUN python -m venv /home/builder/venv
 ENV PATH="/home/builder/venv/bin:$PATH"
