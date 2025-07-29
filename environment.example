@@ -1,0 +1,23 @@
+# =============================================================================
+# Configuration du serveur MCP Wikidata Web
+# Copiez ce fichier vers .env et modifiez les valeurs selon vos besoins
+# =============================================================================
+
+# Configuration du serveur HTTP
+HOST=0.0.0.0
+PORT=8000
+LOG_LEVEL=INFO
+ENVIRONMENT=production
+
+# Configuration Wikidata
+WIKIDATA_USER_AGENT=MCP-Wikidata/1.0.0
+WIKIDATA_RATE_LIMIT=60
+WIKIDATA_TIMEOUT=30
+WIKIDATA_CACHE_TTL=3600
+WIKIDATA_MAX_RESULTS=50
+WIKIDATA_DEFAULT_LANGUAGE=en
+
+# URLs Wikidata (généralement pas besoin de modifier)
+WIKIDATA_SPARQL_ENDPOINT=https://query.wikidata.org/sparql
+WIKIDATA_API_URL=https://www.wikidata.org/w/api.php
+

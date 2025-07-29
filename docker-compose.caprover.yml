@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  # Serveur MCP Wikidata Web - Configuration CapRover simplifiée
+  mcp-wikidata-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: mcp-wikidata-web:latest
+    container_name: mcp-wikidata-web
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      # Configuration du serveur
+      HOST: 0.0.0.0
+      PORT: 8000
+      LOG_LEVEL: INFO
+      ENVIRONMENT: production
+      
+      # Configuration Wikidata
+      WIKIDATA_USER_AGENT: "MCP-Wikidata-CapRover/1.0.0"
+      WIKIDATA_RATE_LIMIT: 100
+      WIKIDATA_TIMEOUT: 30
+      WIKIDATA_CACHE_TTL: 3600
+      WIKIDATA_MAX_RESULTS: 50
+      WIKIDATA_DEFAULT_LANGUAGE: "en"
+    
+    # Health check pour CapRover
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/sse/", "-H", "Accept: text/event-stream"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+# Pas de volumes, pas de networks, pas de reverse proxy
+# CapRover gère tout cela automatiquement ! 🎉 

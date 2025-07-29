@@ -1,0 +1,130 @@
+# Git et contrôle de version
+.git
+.gitignore
+.gitattributes
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE et éditeurs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+
+# Tests et coverage
+.coverage
+.pytest_cache/
+.tox/
+htmlcov/
+.coverage.*
+coverage.xml
+*.cover
+.hypothesis/
+
+# Documentation
+docs/
+*.md
+!README.md
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Docker
+Dockerfile.*
+!Dockerfile
+docker-compose.yml
+!docker-compose.caprover.yml
+.dockerignore
+
+# Scripts de test locaux
+test_*.py
+*_test.py
+
+# Fichiers temporaires
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Configuration locale
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Node.js (si présent)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Rust/Cargo (si présent)
+target/
+Cargo.lock
+
+# Backup files
+*.bak
+*.backup
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Certificates et clés
+*.pem
+*.key
+*.crt
+*.p12
+ssl/
+
+# CapRover et déploiement
+captain-definition
+.captain/
+
+# Volumes Docker
+docker/volumes/ 
