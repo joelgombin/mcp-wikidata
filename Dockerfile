@@ -64,7 +64,7 @@ COPY --chown=mcpuser:mcpuser mcp_wikidata/ ./mcp_wikidata/
 COPY --chown=mcpuser:mcpuser pyproject.toml ./
 
 # Créer un script de démarrage
-COPY --chown=mcpuser:mcpuser <<EOF ./start.sh
+RUN cat > /app/start.sh << 'EOF'
 #!/bin/bash
 set -e
 
@@ -72,19 +72,19 @@ set -e
 source /app/venv/bin/activate
 
 # Variables d'environnement par défaut
-export HOST=\${HOST:-0.0.0.0}
-export PORT=\${PORT:-8000}
-export LOG_LEVEL=\${LOG_LEVEL:-INFO}
+export HOST=${HOST:-0.0.0.0}
+export PORT=${PORT:-8000}
+export LOG_LEVEL=${LOG_LEVEL:-INFO}
 
 # Log de démarrage
 echo "🚀 Démarrage du serveur MCP Wikidata Web"
-echo "📡 Host: \$HOST"
-echo "🔌 Port: \$PORT"
-echo "📊 Log Level: \$LOG_LEVEL"
-echo "🌐 Environment: \${ENVIRONMENT:-production}"
+echo "📡 Host: $HOST"
+echo "🔌 Port: $PORT"
+echo "📊 Log Level: $LOG_LEVEL"
+echo "🌐 Environment: ${ENVIRONMENT:-production}"
 
 # Vérifier les variables d'environnement critiques
-if [ -z "\$WIKIDATA_USER_AGENT" ]; then
+if [ -z "$WIKIDATA_USER_AGENT" ]; then
     echo "⚠️  WIKIDATA_USER_AGENT non défini, utilisation de la valeur par défaut"
     export WIKIDATA_USER_AGENT="MCP-Wikidata-Docker/1.0.0"
 fi
@@ -94,8 +94,8 @@ cd /app
 exec python app/web_server.py
 EOF
 
-# Rendre le script exécutable
-RUN chmod +x /app/start.sh
+# Rendre le script exécutable et ajuster l'ownership
+RUN chmod +x /app/start.sh && chown mcpuser:mcpuser /app/start.sh
 
 # Changer vers l'utilisateur non-root
 USER mcpuser
